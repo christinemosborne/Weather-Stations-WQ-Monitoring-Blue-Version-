@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Water, Land & Weather — Four Corners Monitoring Initiative</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:    #1B2D3E;
+    --teal:    #2A7A8C;
+    --teal2:   #3D9AAF;
+    --amber:   #C4762A;
+    --amber2:  #E08C3A;
+    --sand:    #F5EFE0;
+    --cream:   #FDFAF4;
+    --slate:   #3A4F5C;
+    --muted:   #607580;
+    --rule:    #C8D8DC;
+    --white:   #FFFFFF;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #111;
+    font-family: 'Source Sans 3', sans-serif;
+    overflow: hidden;
+  }
+
+  /* ── SLIDE CONTAINER ─────────────────────────────── */
+  .deck {
+    position: relative;
+    width: 100vw; height: 100vh;
+    display: flex; flex-direction: column;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--cream);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .slide.active {
+    display: flex;
+    opacity: 1;
+  }
+
+  /* ── HEADER ──────────────────────────────────────── */
+  .slide-header {
+    background: var(--navy);
+    padding: 14px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    border-bottom: 3px solid var(--amber);
+  }
+
+  .header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .header-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+  }
+
+  .header-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.02em;
+  }
+
+  .header-section {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal2);
+  }
+
+  /* ── CONTENT AREA ────────────────────────────────── */
+  .slide-content {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 64px 32px;
+    gap: 20px;
+  }
+
+  .slide-content.center {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* ── FOOTER NAV ──────────────────────────────────── */
+  .slide-footer {
+    background: var(--navy);
+    padding: 12px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .footer-left {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.04em;
+  }
+
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: inherit;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-btn:hover { background: rgba(255,255,255,0.18); }
+
+  .nav-counter {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  /* ── PROGRESS BAR ────────────────────────────────── */
+  .progress-bar {
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--teal2);
+    transition: width 0.4s ease;
+  }
+
+  /* ── TYPOGRAPHY ──────────────────────────────────── */
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    font-family: 'Lora', serif;
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Lora', serif;
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+
+  .lead {
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--slate);
+    line-height: 1.6;
+    max-width: 820px;
+  }
+
+  .body-text {
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--slate);
+  }
+
+  .small-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--slate);
+  }
+
+  /* ── RULE ────────────────────────────────────────── */
+  .rule {
+    height: 1px;
+    background: var(--rule);
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  /* ── QUOTE ───────────────────────────────────────── */
+  .pullquote {
+    border-left: 4px solid var(--amber);
+    padding: 12px 24px;
+    background: var(--sand);
+    border-radius: 0 8px 8px 0;
+  }
+
+  .pullquote p {
+    font-family: 'Lora', serif;
+    font-size: 20px;
+    font-style: italic;
+    color: var(--navy);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+
+  .pullquote cite {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--teal);
+    letter-spacing: 0.04em;
+    font-style: normal;
+  }
+
+  /* ── CARD GRIDS ──────────────────────────────────── */
+  .card-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .card-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .card-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card-grid.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 20px 22px;
+    border-top: 3px solid var(--teal);
+  }
+
+  .card.amber-top { border-top-color: var(--amber); }
+
+  .card-icon {
+    width: 36px; height: 36px;
+    margin-bottom: 10px;
+    display: block;
+    color: var(--teal);
+  }
+
+  .card-icon svg { width: 100%; height: 100%; stroke: currentColor; fill: none; }
+
+  .card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .card p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--slate);
+  }
+
+  /* ── TWO-COL LAYOUT ──────────────────────────────── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    flex: 1;
+  }
+
+  .two-col-narrow {
+    display: grid;
+    grid-template-columns: 1.1fr 1px 1.1fr;
+    gap: 0 32px;
+  }
+
+  .col-divider { background: var(--rule); }
+
+  /* ── STAT BOXES ──────────────────────────────────── */
+  .stat-row {
+    display: flex;
+    gap: 24px;
+  }
+
+  .stat-box {
+    background: var(--navy);
+    border-radius: 8px;
+    padding: 18px 24px;
+    text-align: center;
+    flex: 1;
+  }
+
+  .stat-num {
+    font-family: 'Lora', serif;
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--amber2);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+  }
+
+  /* ── LIST ────────────────────────────────────────── */
+  .styled-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .styled-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--slate);
+  }
+
+  .styled-list li::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+    flex-shrink: 0;
+    margin-top: 8px;
+  }
+
+  /* ── TABLE ───────────────────────────────────────── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  .data-table th {
+    background: var(--navy);
+    color: rgba(255,255,255,0.9);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    text-align: left;
+    border: none;
+  }
+
+  .data-table td {
+    padding: 12px 16px;
+    color: var(--slate);
+    line-height: 1.5;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  .data-table tr:nth-child(even) td { background: var(--sand); }
+
+  /* ── CLOSING SLIDE ───────────────────────────────── */
+  .closing-bg {
+    background: var(--navy) !important;
+  }
+
+  .closing-bg .slide-content {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 24px;
+  }
+
+  .navajo-word {
+    font-family: 'Lora', serif;
+    font-size: 60px;
+    font-weight: 700;
+    color: var(--amber2);
+    letter-spacing: 0.02em;
+  }
+
+  .closing-sub {
+    font-size: 22px;
+    font-style: italic;
+    color: rgba(255,255,255,0.7);
+    max-width: 600px;
+    line-height: 1.6;
+  }
+
+  .closing-body {
+    font-size: 17px;
+    color: rgba(255,255,255,0.6);
+    max-width: 680px;
+    line-height: 1.7;
+  }
+
+  .closing-bg .slide-footer { background: rgba(0,0,0,0.3); }
+
+  /* ── TITLE SLIDE ─────────────────────────────────── */
+  .title-slide-content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 0;
+  }
+
+  .title-left {
+    background: var(--navy);
+    padding: 48px 52px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .title-left h1 {
+    color: var(--white);
+    font-size: 40px;
+    line-height: 1.2;
+  }
+
+  .title-left h1 span { color: var(--amber2); }
+
+  .title-left .lead {
+    color: rgba(255,255,255,0.7);
+    font-size: 17px;
+    max-width: none;
+  }
+
+  .title-left .presented-by {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.06em;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    padding-top: 16px;
+    line-height: 1.6;
+  }
+
+  .title-right {
+    background: var(--sand);
+    padding: 48px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .title-right h2 {
+    font-size: 22px;
+    color: var(--navy);
+  }
+
+  .partner-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .partner-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--white);
+    border-radius: 6px;
+    border-left: 3px solid var(--teal);
+  }
+
+  .partner-icon { width: 28px; height: 28px; flex-shrink: 0; color: var(--teal); }
+  .partner-icon svg { width: 100%; height: 100%; stroke: currentColor; fill: none; }
+
+  .partner-text strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 3px;
+  }
+
+  .partner-text span {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* ── STATION LIST ────────────────────────────────── */
+  .station-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .station-item {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 12px 16px;
+    background: var(--white);
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+  }
+
+  .station-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .station-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 3px;
+  }
+
+  .station-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* ── SECTION LABEL ───────────────────────────────── */
+  .section-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  /* ── KNOWING COLUMNS ─────────────────────────────── */
+  .knowing-col {
+    background: var(--white);
+    border-radius: 8px;
+    border: 1px solid var(--rule);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .knowing-col h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .knowing-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .knowing-col ul li {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--slate);
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .knowing-col ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--teal);
+    font-size: 12px;
+    top: 2px;
+  }
+
+  .knowing-footer {
+    background: var(--navy);
+    border-radius: 8px;
+    padding: 16px 22px;
+    font-size: 16px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.85);
+    text-align: center;
+    font-style: italic;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- ── SLIDE 1: TITLE ──────────────────────────── -->
+  <div class="slide active" data-section="Introduction">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Navajo Nation · Four Corners Region</span>
+        <span class="header-title">Water, Land & Weather — Four Corners Monitoring Initiative</span>
+      </div>
+      <span class="header-section">Introduction</span>
+    </div>
+    <div class="title-slide-content">
+      <div class="title-left">
+        <div class="eyebrow" style="color:var(--teal2)">Utah Division of Water Quality · Nine-Element Watershed Plan</div>
+        <h1>Water, Land & Sky<br><span>Listening Together</span></h1>
+        <p class="lead">Six new weather stations. A nine-element watershed plan. One shared vision — integrating community knowledge and modern monitoring to strengthen Navajo Utah's voice in water and land decisions.</p>
+        <p class="presented-by">Presented to Chapter House Officials<br>In Partnership with USU, Navajo Utah Commission & Navajo Nation Chapters</p>
+      </div>
+      <div class="title-right">
+        <h2>Three Partners. One Network.</h2>
+        <div class="partner-list">
+          <div class="partner-item">
+            <span class="partner-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 10v11M12 10v11M16 10v11"/></svg></span>
+            <div class="partner-text">
+              <strong>Utah Division of Water Quality</strong>
+              <span>Leads the watershed plan — identifying impairments, setting targets, and funding water-quality projects.</span>
+            </div>
+          </div>
+          <div class="partner-item">
+            <span class="partner-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg></span>
+            <div class="partner-text">
+              <strong>USU & Navajo Utah Commission</strong>
+              <span>Six weather stations unanimously approved — transmitting data to NOAA and national databases.</span>
+            </div>
+          </div>
+          <div class="partner-item">
+            <span class="partner-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <div class="partner-text">
+              <strong>Navajo Nation Chapters</strong>
+              <span>Shaped station siting, secured land use approvals, and coordinating for the long term.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:7%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter" id="counter">1 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 2: WHY WE ARE HERE ───────────────── -->
+  <div class="slide" data-section="Why We Are Here">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Four Corners Monitoring Initiative</span>
+        <span class="header-title">Why We Are Here</span>
+      </div>
+      <span class="header-section">Why We Are Here</span>
+    </div>
+    <div class="slide-content">
+      <div class="section-intro">
+        <div class="eyebrow">Why We Are Here</div>
+        <h2>The Land Has Always Told Its Own Story</h2>
+      </div>
+      <div class="rule"></div>
+      <p class="body-text">The Navajo Utah Commission has unanimously approved six new weather stations across Utah Navajo communities. The Utah Division of Water Quality sees a powerful opportunity to partner with USU and the chapters — adding water quality monitoring to this network in support of the nine-element watershed plan.</p>
+      <div class="pullquote">
+        <p>"This project gives our communities the ability to speak with data. For too long, our area has not been fully represented in state and national weather systems. This strengthens our voice in water discussions and grazing management."</p>
+        <cite>— Commissioner Billy Todacheenie, Navajo Utah Commission</cite>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:14%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter" id="counter">2 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 3: NINE-ELEMENT PLAN ─────────────── -->
+  <div class="slide" data-section="Our Framework">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Four Corners Monitoring Initiative</span>
+        <span class="header-title">Our Framework</span>
+      </div>
+      <span class="header-section">Our Framework</span>
+    </div>
+    <div class="slide-content">
+      <div class="section-intro">
+        <div class="eyebrow">Our Framework</div>
+        <h2>The Nine-Element Watershed Plan</h2>
+      </div>
+      <div class="rule"></div>
+      <p class="body-text">A nine-element watershed plan is an EPA-recognized, science-based roadmap for identifying water-quality problems, their sources, and the best strategies to fix them. The six new weather stations create a unique opportunity to build that foundation here.</p>
+      <div class="card-grid cols-3">
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 10v11M12 10v11M16 10v11"/></svg></span>
+          <h3>Utah Division of Water Quality</h3>
+          <p>Leads the watershed plan — identifying impairments, setting targets, and funding water-quality projects. UDWQ hopes to explore co-locating water quality monitoring with the new station network.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg></span>
+          <h3>USU & Navajo Utah Commission</h3>
+          <p>Six new weather stations — approved unanimously by the Commission — will transmit data to NOAA and national databases, filling a long-standing gap in regional climate representation.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+          <h3>Navajo Nation Chapters</h3>
+          <p>Chapters shaped station siting, secured land use approvals, and are coordinating with land use planning committees — ensuring the network serves community needs for the long term.</p>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:21%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter">3 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 4: THE CHALLENGE ─────────────────── -->
+  <div class="slide" data-section="The Challenge">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Four Corners Monitoring Initiative</span>
+        <span class="header-title">The Challenge</span>
+      </div>
+      <span class="header-section">The Challenge</span>
+    </div>
+    <div class="slide-content">
+      <div class="section-intro">
+        <div class="eyebrow">The Challenge</div>
+        <h2>Four Corners Water Is Under Pressure</h2>
+      </div>
+      <div class="rule"></div>
+      <div class="card-grid cols-2">
+        <div class="card amber-top">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></span>
+          <h3>Warming & Drought</h3>
+          <p>Long-term station records confirm a strong warming trend driving higher evapotranspiration and declining river flows — a pattern Diné herders have witnessed for decades.</p>
+        </div>
+        <div class="card amber-top">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25M16 16l-4 4-4-4M12 12v8"/></svg></span>
+          <h3>Monsoon Extremes</h3>
+          <p>Intense, short monsoon bursts cause flash floods, mobilize salts and sediment, and deliver sharp pollution pulses to streams and washes.</p>
+        </div>
+        <div class="card amber-top">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25M8 16h.01M8 20h.01M12 18h.01M12 22h.01M16 16h.01M16 20h.01"/></svg></span>
+          <h3>Shrinking Snowpack</h3>
+          <p>Earlier, faster snowmelt — sped up by dust on snow and warmer air — compresses spring runoff, reducing dilution of salts and changing when clean water arrives.</p>
+        </div>
+        <div class="card amber-top">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12"/><path d="M12 6v6l4 2"/><path d="M2 12C2 6.48 6.48 2 12 2"/></svg></span>
+          <h3>Springs at Risk</h3>
+          <p>Desert springs in the area, including those near Hovenweep, show rising salinity and seasonal drying during multi-year droughts — affecting both people and range livestock.</p>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:28%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter">4 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 5: STATION NETWORK ───────────────── -->
+  <div class="slide" data-section="The Station Network">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Four Corners Monitoring Initiative</span>
+        <span class="header-title">The Station Network</span>
+      </div>
+      <span class="header-section">The Station Network</span>
+    </div>
+    <div class="slide-content">
+      <div class="section-intro">
+        <div class="eyebrow">The Station Network</div>
+        <h2>Six Stations. Six Communities. One Shared Network.</h2>
+      </div>
+      <div class="rule"></div>
+      <p class="body-text" style="flex-shrink:0">The Navajo Utah Commission approved six stations — funded by the Walton Family Foundation, Conscience Bay, Campbell Scientific, the Utah Colorado River Authority, and the U.S. Youth Climate Center.</p>
+      <div class="station-list">
+        <div class="station-item">
+          <div class="station-num">1</div>
+          <div><div class="station-name">Mexican Water</div><div class="station-desc">Capturing localized precipitation and temperature patterns near the Utah–Arizona border.</div></div>
+        </div>
+        <div class="station-item">
+          <div class="station-num">2</div>
+          <div><div class="station-name">Montezuma Creek</div><div class="station-desc">Monitoring a key San Juan River tributary corridor — critical for both grazing and water quality.</div></div>
+        </div>
+        <div class="station-item">
+          <div class="station-num">3</div>
+          <div><div class="station-name">Hwy 191 / Aneth</div><div class="station-desc">Covering the Highway 191 corridor, an important agricultural and grazing zone near the San Juan.</div></div>
+        </div>
+        <div class="station-item">
+          <div class="station-num">4</div>
+          <div><div class="station-name">Navajo Mountain (×2)</div><div class="station-desc">Two stations to capture precipitation variability across elevations — essential for snowmelt forecasting.</div></div>
+        </div>
+        <div class="station-item">
+          <div class="station-num">5</div>
+          <div><div class="station-name">Oljato–Monument Valley</div><div class="station-desc">Sited near the cemetery for accessibility and open terrain, at chapter representatives' suggestion.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:35%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter">5 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 6: WHAT EACH STATION MEASURES ────── -->
+  <div class="slide" data-section="The Science Tools">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Four Corners Monitoring Initiative</span>
+        <span class="header-title">The Science Tools</span>
+      </div>
+      <span class="header-section">The Science Tools</span>
+    </div>
+    <div class="slide-content">
+      <div class="section-intro">
+        <div class="eyebrow">The Science Tools</div>
+        <h2>What Each Station Will Measure</h2>
+      </div>
+      <div class="rule"></div>
+      <p class="body-text" style="flex-shrink:0">Each station is a comprehensive environmental sensor — transmitting data to NOAA and national databases, making Navajo Utah communities visible in regional climate systems for the first time.</p>
+      <div class="card-grid cols-2">
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 22a10 10 0 0 1-9.33-6.36M12 22V12m0 0C8 12 4 9 4 5h16c0 4-4 7-8 7zm0-10V2"/></svg></span>
+          <h3>Precipitation</h3>
+          <p>Rain and snow measured with precision — linking every monsoon storm and snowfall event to downstream flow and water-quality responses.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></span>
+          <h3>Temperature & Dew Point</h3>
+          <p>Air temperature and dew point track evapotranspiration stress on range and help predict water temperature in nearby streams and springs.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></span>
+          <h3>Solar Radiation & UV</h3>
+          <p>Solar and UV data support evaporation modeling and agricultural planning, and help interpret algal bloom risk in standing water.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 22V12m0 0c-4 0-8-3-8-7h16c0 4-4 7-8 7z"/><path d="M5 3h14M5 7s1 4 7 4 7-4 7-4"/></svg></span>
+          <h3>Soil Temperature & Moisture</h3>
+          <p>Real-time soil data guides rotational grazing decisions and helps identify when soils are too dry or saturated to support healthy range recovery.</p>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:43%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter">6 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 7: THREE WATER SYSTEMS ───────────── -->
+  <div class="slide" data-section="Three Distinct Water Systems">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Four Corners Monitoring Initiative</span>
+        <span class="header-title">Three Distinct Water Systems</span>
+      </div>
+      <span class="header-section">Three Distinct Water Systems</span>
+    </div>
+    <div class="slide-content">
+      <div class="section-intro">
+        <div class="eyebrow">Three Distinct Water Systems</div>
+        <h2>Washes, Rivers & Springs — Each Tells a Different Story</h2>
+      </div>
+      <div class="rule"></div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Water Setting</th>
+            <th>Key Weather Driver</th>
+            <th>Main Water-Quality Concerns</th>
+            <th>Traditional Knowledge Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Ephemeral Washes</strong></td>
+            <td>Monsoon storm intensity & timing</td>
+            <td>Sediment pulses; short-lived spikes in metals, salts & nutrients</td>
+            <td>Knowledge of which washes flood first, historic channel behavior, safe crossing points</td>
+          </tr>
+          <tr>
+            <td><strong>San Juan / Colorado</strong></td>
+            <td>Snowmelt volume, drought, storm pulses</td>
+            <td>Salinity, sediment-bound metals (As, Pb, Al), low-flow concentration</td>
+            <td>Seasonal patterns, historic high-water marks, land-use memory upstream</td>
+          </tr>
+          <tr>
+            <td><strong>Springs & Seeps</strong></td>
+            <td>Multi-year recharge vs. drought cycles</td>
+            <td>Flow persistence, salinity, localized contamination from land use</td>
+            <td>Precise locations, ceremonial & livestock significance, long-term flow memory</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter">7 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 8: TWO WAYS OF KNOWING ───────────── -->
+  <div class="slide" data-section="Holistic Approach">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Four Corners Monitoring Initiative</span>
+        <span class="header-title">Holistic Approach</span>
+      </div>
+      <span class="header-section">Holistic Approach</span>
+    </div>
+    <div class="slide-content">
+      <div class="section-intro">
+        <div class="eyebrow">Holistic Approach</div>
+        <h2>Two Ways of Knowing — Stronger Together</h2>
+      </div>
+      <div class="rule"></div>
+      <div class="two-col" style="gap:20px">
+        <div class="knowing-col">
+          <h3><svg viewBox="0 0 24 24" stroke-width="1.8" style="width:20px;height:20px;stroke:var(--teal);fill:none;display:inline-block;vertical-align:middle;margin-right:8px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Diné Traditional Knowledge</h3>
+          <ul>
+            <li>Generations of observation of seasonal water availability</li>
+            <li>Knowledge of which plants indicate groundwater health</li>
+            <li>Memory of how range condition tracks rainfall and grazing cycles</li>
+            <li>Understanding of soil crust, erosion, and recovery patterns</li>
+            <li>Identification of historically healthy springs and seeps</li>
+            <li>Oral records of drought, flood, and climate cycles over lifetimes</li>
+          </ul>
+        </div>
+        <div class="knowing-col">
+          <h3><svg viewBox="0 0 24 24" stroke-width="1.8" style="width:20px;height:20px;stroke:var(--teal);fill:none;display:inline-block;vertical-align:middle;margin-right:8px"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg> Weather Station Science</h3>
+          <ul>
+            <li>Continuous, time-stamped rainfall and temperature data</li>
+            <li>Real-time alerts when storm thresholds are exceeded</li>
+            <li>Precise water chemistry measurements across seasons</li>
+            <li>Long-term trend detection for warming and salinity change</li>
+            <li>Models that forecast runoff, erosion, and contamination risk</li>
+            <li>Shared data accessible to managers, agencies, and communities</li>
+          </ul>
+        </div>
+      </div>
+      <div class="knowing-footer">Neither approach alone is sufficient. Together they create a monitoring system with both deep historical roots and real-time precision.</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:57%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter">8 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 9: REGENERATIVE AGRICULTURE ──────── -->
+  <div class="slide" data-section="Nine-Element Watershed Plan">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Four Corners Monitoring Initiative</span>
+        <span class="header-title">Nine-Element Watershed Plan</span>
+      </div>
+      <span class="header-section">Nine-Element Watershed Plan</span>
+    </div>
+    <div class="slide-content">
+      <div class="section-intro">
+        <div class="eyebrow">Nine-Element Watershed Plan</div>
+        <h2>Supporting Regenerative Agriculture on Navajo Land</h2>
+      </div>
+      <div class="rule"></div>
+      <p class="body-text" style="flex-shrink:0">Water-quality data gathered through the watershed plan — together with USU's weather stations and chapter input — will directly support projects that promote healthier soils, better grazing decisions, and more resilient food systems.</p>
+      <div class="card-grid cols-2">
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+          <h3>Grazing Management</h3>
+          <p>Real-time soil moisture and range condition data — combined with traditional knowledge of grazing cycles — help time rotational grazing to protect soils and forage recovery.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 22V12m0-2C8 10 5 7 5 4h14c0 3-3 6-7 6z"/><path d="M5 4a7 7 0 0 0 7 7 7 7 0 0 0 7-7"/></svg></span>
+          <h3>Soil Health</h3>
+          <p>Linking rainfall data with soil crust monitoring shows which areas are most vulnerable to erosion after monsoon flash floods and where restoration efforts are most needed.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 2a5 5 0 0 1 5 5c0 5-5 13-5 13S7 12 7 7a5 5 0 0 1 5-5z"/><circle cx="12" cy="7" r="1.5"/></svg></span>
+          <h3>Water Access & Safety</h3>
+          <p>Knowing when springs are most stressed, or when wash water is contaminated after a monsoon, helps families and livestock avoid poor-quality water at the most critical times.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></span>
+          <h3>Seasonal Planning</h3>
+          <p>Long-term climate trends combined with traditional seasonal knowledge help chapters plan for droughts, adjust herd sizes, and protect infrastructure before extreme events.</p>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:64%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter">9 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 10: MONITORING DESIGN ────────────── -->
+  <div class="slide" data-section="Monitoring Design">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Four Corners Monitoring Initiative</span>
+        <span class="header-title">Monitoring Design</span>
+      </div>
+      <span class="header-section">Monitoring Design</span>
+    </div>
+    <div class="slide-content">
+      <div class="section-intro">
+        <div class="eyebrow">Monitoring Design</div>
+        <h2>How the Station Network Works in Practice</h2>
+      </div>
+      <div class="rule"></div>
+      <div class="card-grid cols-2">
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 2a5 5 0 0 1 5 5c0 5-5 13-5 13S7 12 7 7a5 5 0 0 1 5-5z"/><circle cx="12" cy="7" r="1.5"/></svg></span>
+          <h3>Co-Located Instruments</h3>
+          <p>Rain and temperature gauges are placed alongside automatic loggers in washes and at river gauges — so every storm is matched to the exact water-quality response it triggers.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+          <h3>Storm-Event Flagging</h3>
+          <p>Weather data automatically flags storm events, alerting field crews when to prioritize water sampling in washes and main-stem rivers to capture contamination pulses.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+          <h3>Hydrologic Context</h3>
+          <p>Every water sample is tagged as "baseflow," "snowmelt," or "monsoon" — a framework that mirrors how traditional knowledge has always understood seasonal water differences.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 22V12m0-2C8 10 5 7 5 4h14c0 3-3 6-7 6z"/><path d="M5 4a7 7 0 0 0 7 7 7 7 0 0 0 7-7"/></svg></span>
+          <h3>Spring Monitoring</h3>
+          <p>Springs are checked at climate markers — end of dry season, after wet winters, after multi-year drought — rather than at arbitrary calendar dates, matching the land's actual rhythms.</p>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:71%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter">10 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 11: CHAPTERS AS PARTNERS ─────────── -->
+  <div class="slide" data-section="Your Chapter's Role">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Four Corners Monitoring Initiative</span>
+        <span class="header-title">Your Chapter's Role</span>
+      </div>
+      <span class="header-section">Your Chapter's Role</span>
+    </div>
+    <div class="slide-content">
+      <div class="section-intro">
+        <div class="eyebrow">Your Chapter's Role</div>
+        <h2>Chapters as Partners, Not Just Host Sites</h2>
+      </div>
+      <div class="rule"></div>
+      <p class="body-text">Chapters shaped this initiative from the start — suggesting station sites, coordinating land use approvals, and voicing what data matters most. That partnership is exactly what makes it meaningful.</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-num">6</div>
+          <div class="stat-label">New Weather Stations<br>Unanimously Approved</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">6–0</div>
+          <div class="stat-label">Commission Vote<br>in Favor</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Generations of<br>Traditional Knowledge</div>
+        </div>
+      </div>
+      <div class="pullquote">
+        <p>"The stations will support local grazing permit holders by providing measurable environmental indicators to guide conservation planning and adaptive management strategies."</p>
+        <cite>— Council Delegate Curtis Yanito</cite>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:78%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter">11 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 12: WATER QUALITY NEXT STEP ──────── -->
+  <div class="slide" data-section="An Emerging Opportunity">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Four Corners Monitoring Initiative</span>
+        <span class="header-title">An Emerging Opportunity</span>
+      </div>
+      <span class="header-section">An Emerging Opportunity</span>
+    </div>
+    <div class="slide-content">
+      <div class="section-intro">
+        <div class="eyebrow">An Emerging Opportunity</div>
+        <h2>Water Quality Monitoring — A Natural Next Step</h2>
+      </div>
+      <div class="rule"></div>
+      <p class="body-text" style="flex-shrink:0">The six weather stations were designed for weather and grazing data — but UDWQ believes they represent a rare opportunity to add water quality monitoring that could transform the nine-element watershed plan.</p>
+      <div class="card-grid cols-2">
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+          <h3>Co-Located Sampling</h3>
+          <p>Water quality sensors placed near station sites would link every precipitation event directly to a measurable water-quality response — the gold standard for watershed science.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25M16 16l-4 4-4-4M12 12v8"/></svg></span>
+          <h3>Storm-Event Context</h3>
+          <p>The stations' real-time rainfall data would let UDWQ trigger targeted water sampling after monsoon events — capturing contamination pulses in washes and streams otherwise missed.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg></span>
+          <h3>NOAA Data Integration</h3>
+          <p>Station data flowing to NOAA's national databases creates a shared platform where weather and water quality records can be analyzed together — strengthening the case for watershed plan projects.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <h3>Community-Driven Priorities</h3>
+          <p>UDWQ is not arriving with a pre-set monitoring plan — we want to hear from chapters about which waters matter most and how water quality data can best serve local needs.</p>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter">12 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 13: MOVING FORWARD ───────────────── -->
+  <div class="slide" data-section="Moving Forward Together">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Four Corners Monitoring Initiative</span>
+        <span class="header-title">Moving Forward Together</span>
+      </div>
+      <span class="header-section">Moving Forward Together</span>
+    </div>
+    <div class="slide-content">
+      <div class="section-intro">
+        <div class="eyebrow">Moving Forward Together</div>
+        <h2>Building the Watershed Plan Together</h2>
+      </div>
+      <div class="rule"></div>
+      <div class="card-grid cols-2">
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <h3>Land Use Coordination</h3>
+          <p>Chapters and land use planning committees are already engaged on station siting. UDWQ wants to be part of that conversation — exploring where water quality monitoring fits alongside each station.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></span>
+          <h3>Watershed Plan Input</h3>
+          <p>The Division of Water Quality invites chapter input on which waters are most at risk, what contamination concerns exist, and how the nine-element plan can best support community priorities.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+          <h3>Training & Capacity</h3>
+          <p>Community members can be trained alongside USU researchers to read station data, contribute observations, and participate in field monitoring that feeds directly into the watershed plan.</p>
+        </div>
+        <div class="card">
+          <span class="card-icon"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></span>
+          <h3>Traditional Knowledge Protocol</h3>
+          <p>UDWQ and USU commit to a formal protocol ensuring that traditional ecological knowledge shared in this partnership is respected, protected, and attributed appropriately.</p>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:92%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter">13 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 14: CLOSING ───────────────────────── -->
+  <div class="slide closing-bg" data-section="Closing">
+    <div class="slide-header">
+      <div class="header-left">
+        <span class="header-tag">Utah Division of Water Quality · Four Corners Monitoring Initiative</span>
+        <span class="header-title">Closing</span>
+      </div>
+      <span class="header-section">Closing</span>
+    </div>
+    <div class="slide-content center">
+      <div class="navajo-word">Hózhó Nahasdlíí'</div>
+      <p class="closing-sub">Beauty and balance are restored — when we listen to the land with all the tools we have, old and new, together.</p>
+      <div class="rule" style="background:rgba(255,255,255,0.15);max-width:480px"></div>
+      <p class="closing-body">The Utah Division of Water Quality thanks the chapter for your partnership, your knowledge, and your stewardship of this land. Your observations and questions are essential data for the watershed plan.</p>
+      <p style="font-size:14px;color:rgba(255,255,255,0.35);letter-spacing:0.1em;text-transform:uppercase;margin-top:8px">Utah Division of Water Quality · Nine-Element Watershed Plan · In Partnership with USU & Navajo Nation Chapters</p>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div class="slide-footer">
+      <span class="footer-left">Utah Division of Water Quality · Nine-Element Watershed Plan</span>
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+        <span class="nav-counter">14 / 14</span>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end deck -->
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+
+  function showSlide(n) {
+    slides[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    // Update all counters
+    document.querySelectorAll('.nav-counter').forEach(el => {
+      el.textContent = `${current + 1} / ${slides.length}`;
+    });
+  }
+
+  function nextSlide() { showSlide(current + 1); }
+  function prevSlide() { showSlide(current - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevSlide();
+  });
+</script>
+</body>
+</html>
